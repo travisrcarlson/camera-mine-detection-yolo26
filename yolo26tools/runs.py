@@ -79,3 +79,22 @@ def train_state(run_dir, epochs: int) -> str:
     if (run_dir / "weights" / "last.pt").exists():
         return "partial"
     return "new"
+
+
+def timing_key(run) -> tuple:
+    """Runs that cost the same per epoch: one architecture (weights, and any weights loaded into it) on one
+    dataset at one image size and batch; the class count and the seed do not change the cost."""
+    return (run.weights, run.pretrained, CONFIGS[run.config].dataset, run.imgsz, run.batch)
+
+
+def time_estimate(runs: list, epoch_seconds: dict):
+    """Hours per run from one timed epoch of its kind (``epoch_seconds`` keyed by ``timing_key``), in run
+    order with a running total; ``attrs["total_hours_by_cuts"]`` gives the total for 0 to 3 cuts."""
+    import pandas as pd
+    rows = [{"run": r.name, "part": r.part, "epochs": r.epochs, "epoch_seconds": float(epoch_seconds[timing_key(r)]),
+             "hours": float(epoch_seconds[timing_key(r)]) * r.epochs / 3600} for r in runs]
+    out = pd.DataFrame(rows, columns=["run", "part", "epochs", "epoch_seconds", "hours"])
+    out["cumulative_hours"] = out.hours.cumsum()
+    out.attrs["total_hours_by_cuts"] = {c: float(out[~out.part.isin(CUT_ORDER[:c])].hours.sum())
+                                        for c in range(len(CUT_ORDER) + 1)}
+    return out

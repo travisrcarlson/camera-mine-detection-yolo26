@@ -53,11 +53,13 @@ where the main repository's notebooks 05 and 07 read them. Its own outputs go to
 | `01_prepare` | Colab, CPU | Reads the main repository's outputs, fetches and checks both datasets (MD5 and SHA-256), writes and checks every dataset folder, and prints the plan with the sets and image sizes each run predicts on (`plan.csv`, `prepare_summary.json`) |
 | `02_train_export` | Colab, GPU | Installs Ultralytics 8.4.226 on Colab's own PyTorch (and stops if that changed it), checks the GPU, trains the runs in order with a checkpoint each epoch, exports the predictions, and sets the replication's mAP beside the published row (`runs/`, `predictions/`, `replication.json`, `versions.json`, `runs.csv`) |
 
-- **Budget.** After each run's first epoch, notebook 02 prints that epoch's time and the time left, so the
-  total can be checked against the month's Colab units. If the runs will not fit, set `CUTS` at the top
-  of notebook 02 and run it again: 1 leaves out the ablations, 2 also YOLO26m, 3 also the shift models.
-  The replication and the headline are never cut. Finished runs are skipped and interrupted ones resume
-  from their last epoch.
+- **Budget.** Run notebook 02 first with `TIME_ONLY = True` (or the environment variable `TIME_ONLY=1`):
+  it trains one epoch of each kind of run (a model, dataset, image size and batch; in `runs/timing/`, which
+  can be deleted after), prints the hours of every run and the total for each number of cuts, and stops
+  (`time_estimate.csv`). If the runs will not fit, set `CUTS` at the top of notebook 02 and run it again
+  with `TIME_ONLY = False`: 1 leaves out the ablations, 2 also YOLO26m, 3 also the shift models. The
+  replication and the headline are never cut. Finished runs are skipped, interrupted ones resume from
+  their last epoch, and a new session rebuilds the dataset folders on the runtime's disk before using them.
 - **A run that will not resume.** If a session ended while Ultralytics was writing a checkpoint, the run's
   `last.pt` may be damaged: delete that run's folder under `runs/` and run the notebook again to start
   the run afresh.
@@ -66,7 +68,7 @@ where the main repository's notebooks 05 and 07 read them. Its own outputs go to
   slightly less reproducible.
 - **What to copy back** into this repository's `outputs/`: `runs/<run>/args.yaml` and `results.csv` for
   every run (the weights stay on Drive unless they are wanted here), `predictions/`, `replication.json`,
-  `versions.json`, `runs.csv`, `plan.csv` and `prepare_summary.json`.
+  `versions.json`, `runs.csv`, `time_estimate.csv`, `plan.csv` and `prepare_summary.json`.
 
 ### Locally, and the smoke runs
 

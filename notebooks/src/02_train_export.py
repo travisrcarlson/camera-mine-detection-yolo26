@@ -4,10 +4,11 @@
 # YOLO26 (Ultralytics 8.4.226, AGPL-3.0) is an external comparison for Project 7x, not part of its
 # system. This notebook trains every run of the plan (notebook 01 prints it) in order, from
 # COCO-pretrained weights, with Ultralytics saving a checkpoint each epoch, so a run resumes after a
-# disconnect: run the notebook again and finished runs are skipped. After each run's first epoch it
-# prints that epoch's time and the time left, so the total can be checked against the month's Colab
-# units before it is spent; if the runs will not fit, raise `CUTS` below (the ablations go first, then
-# YOLO26m, then the shift models) and run the notebook again.
+# disconnect: run the notebook again and finished runs are skipped. Run it first with `TIME_ONLY`
+# (below): it trains one epoch of each kind of run, prints the hours of every run and the total for each
+# number of cuts, and stops, so the total can be checked against the month's Colab units before it is
+# spent. If the runs will not fit, raise `CUTS` (the ablations go first, then YOLO26m, then the shift
+# models) and run the notebook again. Each run also prints its first epoch's time.
 #
 # Each trained model predicts, at a confidence floor of 0.001 and with the default head (one-to-many
 # with NMS), on its validation frames (for the thresholds) and on every test set; the SULAND-trained
@@ -17,8 +18,8 @@
 # set beside the published YOLO26s row.
 #
 # Outputs (this repository's outputs folder): `runs/<run>/` (Ultralytics' `args.yaml`, `results.csv`
-# and weights, and `done.json`), `predictions/<run>.csv.gz`, `replication.json`, `versions.json` and
-# `runs.csv`.
+# and weights, and `done.json`), `predictions/<run>.csv.gz`, `replication.json`, `versions.json`,
+# `runs.csv`, and from the time-only pass `timing.json` and `time_estimate.csv`.
 
 # %%
 import os, sys, subprocess
@@ -72,11 +73,14 @@ print(VERSIONS)
 
 # %% [markdown]
 # ## Settings
-# `CUTS`: how many parts of the cut order to leave out (0 none; 1 the ablations; 2 also YOLO26m; 3 also
-# the shift models). `CACHE`: Ultralytics' image cache, off as published; `"ram"` is faster where the
-# runtime's memory allows (Ultralytics warns that it may make training slightly less reproducible).
+# `TIME_ONLY`: time one epoch of each kind of run (in `runs/timing/`, which can be deleted after), print
+# the estimate and stop. `CUTS`: how many parts of the cut order to leave out (0 none; 1 the ablations;
+# 2 also YOLO26m; 3 also the shift models). `CACHE`: Ultralytics' image cache, off as published; `"ram"`
+# is faster where the runtime's memory allows (Ultralytics warns that it may make training slightly
+# less reproducible).
 
 # %%
+TIME_ONLY = os.environ.get("TIME_ONLY") == "1"
 CUTS = 0
 CACHE = False
 WORKERS = 2 if SMOKE else min(8, os.cpu_count() or 2)
@@ -97,9 +101,10 @@ from yolo26tools.data import (LocalZip, RemoteZip, SULAND_IMAGES_URL, ensure_aml
                               extract_frames, read_main_outputs)
 from yolo26tools.export import write_predictions
 from yolo26tools.predict import predict_set
-from yolo26tools.prepare import build_dataset, dataset_dir, run_config, trainable
-from yolo26tools.runs import plan_runs, train_state
+from yolo26tools.prepare import build_dataset, run_config, trainable
+from yolo26tools.runs import plan_runs, time_estimate, timing_key, train_state
 from yolo26tools.sets import eval_sets
+from yolo26tools.steps import replication_metrics
 
 TABLES = read_main_outputs(MAIN_OUT)
 AMLID_ROOT = ensure_amlid(DATA)
@@ -111,7 +116,7 @@ for d in (RUNS_DIR, PRED_DIR, YOLO_DIR):
     d.mkdir(parents=True, exist_ok=True)
 (OUT / "versions.json").write_text(json.dumps(VERSIONS, indent=2))
 
-RUNS = plan_runs(TABLES["survey_blend"], CUTS)
+RUNS = plan_runs(TABLES["survey_blend"], 0 if TIME_ONLY else CUTS)
 if SMOKE:                                              # one epoch on a few frames: every kind of run once
     keep = {"yolo26s-2cls-suland-rgb-seed42", "yolo26s-amlid-rgb-seed0", "yolo26s-suland-rgb-seed0",
             "yolo26s-p2-amlid-rgb-seed0"}
@@ -121,6 +126,41 @@ RUNS = [r for r in RUNS if r.name not in SKIPPED]
 print(len(RUNS), "runs:", [r.name for r in RUNS])
 if SKIPPED:
     print("no items in training or validation frames, skipped as the CNN's runs are:", SKIPPED)
+
+# %% [markdown]
+# ## The time-only pass
+# One epoch of each kind of run (the same model, dataset, image size and batch cost the same), from the
+# same starting weights, timed by Ultralytics' own clock (training and validation); the estimate covers
+# training, not the predictions, and assumes the full number of epochs.
+
+# %%
+if TIME_ONLY:
+    TIMING = OUT / "timing.json"
+    timing = json.loads(TIMING.read_text()) if TIMING.exists() else {}
+    for run in RUNS:
+        key = json.dumps(timing_key(run))
+        if key in timing:
+            continue
+        yaml = build_dataset(run, TABLES, ROOTS, WORK)
+        model = YOLO(run.weights)
+        if run.pretrained:
+            model = model.load(run.pretrained)
+        folder = RUNS_DIR / "timing" / f"kind{len(timing) + 1}"
+        model.train(data=str(yaml), epochs=1, imgsz=run.imgsz, batch=run.batch, seed=0, deterministic=True,
+                    project=str(folder.parent), name=folder.name, exist_ok=True, workers=WORKERS, device=DEVICE,
+                    cache=CACHE, plots=False)
+        res = pd.read_csv(folder / "results.csv")
+        res.columns = [c.strip() for c in res.columns]
+        timing[key] = float(res["time"].iloc[-1])
+        TIMING.write_text(json.dumps(timing, indent=2))
+        print(f"{run.name} and its kind: one epoch {timing[key]:.0f} s", flush=True)
+    EST = time_estimate(RUNS, {tuple(json.loads(k)): v for k, v in timing.items()})
+    EST.to_csv(OUT / "time_estimate.csv", index=False)
+    print(EST.round(2).to_string(index=False))
+    for cuts, hours in EST.attrs["total_hours_by_cuts"].items():
+        print(f"CUTS = {cuts}: about {hours:.1f} GPU hours of training (the G4 is reported at 9 to 10 Colab units "
+              f"an hour), before the predictions")
+    raise SystemExit("time-only pass done: set TIME_ONLY = False (or leave the TIME_ONLY variable unset) to train")
 
 # %% [markdown]
 # ## Training
@@ -187,19 +227,6 @@ def export(run, best: Path, head: str = "nms") -> Path:
     return path
 
 
-def replication_metrics(run, best: Path) -> dict:
-    """Ultralytics' own validation of the replication on Italy's test split and the US sequences."""
-    folder, out = dataset_dir(WORK, run), {}
-    detector = YOLO(str(best))
-    for key, yaml in (("italy_test", "data.yaml"), ("usa", "data_usa.yaml")):
-        m = detector.val(data=str(folder / yaml), split="test", imgsz=run.imgsz, batch=run.batch, device=DEVICE,
-                         plots=False, project=str(RUNS_DIR / run.name), name=f"val-{key}", exist_ok=True)
-        out[key] = {"map50": float(m.box.map50), "map50_95": float(m.box.map), "precision": float(m.box.mp),
-                    "recall": float(m.box.mr)}
-    result = {"run": run.name, "ours": out, "published": PUBLISHED}
-    (OUT / "replication.json").write_text(json.dumps(result, indent=2))
-    return result
-
 # %% [markdown]
 # ## Run the plan
 
@@ -210,7 +237,8 @@ for run in RUNS:
     for head in run.variants:
         export(run, best, head)
     if run.part == "replication":
-        r = replication_metrics(run, best)
+        r = replication_metrics(lambda: YOLO(str(best)), run, TABLES, ROOTS, WORK, OUT / "replication.json", DEVICE,
+                                PUBLISHED, RUNS_DIR)
         print("replication (ours against published):", {k: round(v["map50"], 3) for k, v in r["ours"].items()},
               "| published mAP@50: Italy", PUBLISHED["italy_test_map50"], "US", PUBLISHED["usa_map50"])
 

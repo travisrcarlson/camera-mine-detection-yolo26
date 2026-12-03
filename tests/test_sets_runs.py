@@ -127,3 +127,24 @@ def test_train_state(tmp_path):
     assert train_state(d, 3) == "partial"
     (d / "done.json").write_text(json.dumps({"seconds": 1}))
     assert train_state(d, 3) == "done"
+
+
+def test_time_estimate_groups_runs_that_cost_the_same():
+    from yolo26tools.runs import time_estimate, timing_key
+    runs = plan_runs(survey_blend=20)
+    keys = {timing_key(r) for r in runs}
+    a = [r for r in runs if r.config == "amlid-rgb" and r.model == "yolo26s"][0]
+    b = [r for r in runs if r.config == "amlid-b20" and r.model == "yolo26s"][0]
+    assert timing_key(a) == timing_key(b)                              # same model, dataset, size and batch
+    rep = [r for r in runs if r.part == "replication"][0]
+    head_s = [r for r in runs if r.config == "suland-rgb" and r.part == "headline"][0]
+    assert timing_key(rep) == timing_key(head_s)                       # one class or two: same cost
+    assert len(keys) == 6                                              # s AMLID, s SULAND, m, P2, 1280 AMLID, 1280 SULAND
+    est = time_estimate(runs, {k: 36.0 for k in keys})                 # 36 s an epoch, 100 epochs: 1 h a run
+    assert est.columns.tolist() == ["run", "part", "epochs", "epoch_seconds", "hours", "cumulative_hours"]
+    assert est.hours.tolist() == [1.0] * len(runs) and est.cumulative_hours.iloc[-1] == len(runs)
+    assert est.attrs["total_hours_by_cuts"] == {0: len(runs), 1: len(runs) - 3, 2: len(runs) - 6,
+                                                3: len(runs) - 6 - 18}
+    import pytest
+    with pytest.raises(KeyError):
+        time_estimate(runs, {})
