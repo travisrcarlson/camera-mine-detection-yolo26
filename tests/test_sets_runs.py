@@ -148,3 +148,10 @@ def test_time_estimate_groups_runs_that_cost_the_same():
     import pytest
     with pytest.raises(KeyError):
         time_estimate(runs, {})
+
+
+def test_timing_plan_counts_shift_runs_before_the_blend_is_known():
+    plain, timing, later = plan_runs(None), plan_runs(None, for_timing=True), plan_runs(survey_blend=20)
+    assert "shifts" not in {r.part for r in plain}                    # training still waits for the blend
+    assert [r.name for r in timing] == [r.name for r in later]          # the estimate covers every run
+    assert [r.name for r in plan_runs(None, cuts=3, for_timing=True)] == [r.name for r in plan_runs(20, cuts=3)]

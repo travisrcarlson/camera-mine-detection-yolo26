@@ -116,7 +116,7 @@ for d in (RUNS_DIR, PRED_DIR, YOLO_DIR):
     d.mkdir(parents=True, exist_ok=True)
 (OUT / "versions.json").write_text(json.dumps(VERSIONS, indent=2))
 
-RUNS = plan_runs(TABLES["survey_blend"], 0 if TIME_ONLY else CUTS)
+RUNS = plan_runs(TABLES["survey_blend"], 0 if TIME_ONLY else CUTS, for_timing=TIME_ONLY)
 if SMOKE:                                              # one epoch on a few frames: every kind of run once
     keep = {"yolo26s-2cls-suland-rgb-seed42", "yolo26s-amlid-rgb-seed0", "yolo26s-suland-rgb-seed0",
             "yolo26s-p2-amlid-rgb-seed0"}
@@ -131,7 +131,9 @@ if SKIPPED:
 # ## The time-only pass
 # One epoch of each kind of run (the same model, dataset, image size and batch cost the same), from the
 # same starting weights, timed by Ultralytics' own clock (training and validation); the estimate covers
-# training, not the predictions, and assumes the full number of epochs.
+# training, not the predictions, and assumes the full number of epochs. It can run before the main
+# repository's notebook 02 has chosen the survey blend: the shift runs are then counted at the cost of
+# the headline's AMLID runs, which they match.
 
 # %%
 if TIME_ONLY:
@@ -141,6 +143,8 @@ if TIME_ONLY:
         key = json.dumps(timing_key(run))
         if key in timing:
             continue
+        if run.part == "shifts" and TABLES["survey_blend"] is None:
+            raise RuntimeError(f"{run.name}: a shift run with no headline run of its kind to time it by")
         yaml = build_dataset(run, TABLES, ROOTS, WORK)
         model = YOLO(run.weights)
         if run.pretrained:

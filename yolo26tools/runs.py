@@ -38,9 +38,9 @@ class Run:
         return f"{self.model}-{self.config}-seed{self.seed}"
 
 
-def plan_runs(survey_blend=None, cuts: int = 0) -> list:
+def plan_runs(survey_blend=None, cuts: int = 0, for_timing: bool = False) -> list:
     """Every run in order, without the last ``cuts`` parts of the cut order; no shift runs until the
-    survey blend is known."""
+    survey blend is known, except ``for_timing`` (a run's cost does not depend on the blend)."""
     if not 0 <= cuts <= len(CUT_ORDER):
         raise ValueError(f"cuts must be 0 to {len(CUT_ORDER)}")
     cut = set(CUT_ORDER[:cuts])
@@ -50,7 +50,7 @@ def plan_runs(survey_blend=None, cuts: int = 0) -> list:
         for config in HEADLINE:
             runs.append(Run("yolo26s", "yolo26s.pt", config, seed, "headline",
                             variants=("nms-free",) if config == "suland-rgb" else ()))
-    if survey_blend is not None:
+    if survey_blend is not None or for_timing:
         shifts = [n for n in CONFIGS if n not in HEADLINE]
         runs += [Run("yolo26s", "yolo26s.pt", c, seed, "shifts") for seed in SEEDS for c in shifts]
     runs += [Run("yolo26m", "yolo26m.pt", "amlid-rgb", seed, "yolo26m", same_dataset_only=True) for seed in SEEDS]
