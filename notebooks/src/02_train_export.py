@@ -56,11 +56,14 @@ from ultralytics import YOLO, settings
 
 assert ultralytics.__version__ == "8.4.226", f"Ultralytics {ultralytics.__version__}; this comparison pins 8.4.226"
 settings.update({"sync": False})
-if torch.cuda.is_available():                         # the G4's RTX PRO 6000 Blackwell is sm_120
+if torch.cuda.is_available():  # the G4's RTX PRO 6000 Blackwell is sm_120; an L4 (sm_89) runs sm_86 code
+    from yolo26tools.gpu import has_kernels
     cap = torch.cuda.get_device_capability(0)
     arch = f"sm_{cap[0]}{cap[1]}"
     print(torch.cuda.get_device_name(0), arch, "| this PyTorch has kernels for", torch.cuda.get_arch_list())
-    assert arch in torch.cuda.get_arch_list(), f"this PyTorch build has no kernels for {arch}"
+    assert has_kernels(torch.cuda.get_arch_list(), cap), f"this PyTorch build has no kernels that run on {arch}"
+    _x = torch.ones(64, 64, device="cuda")
+    assert float((_x @ _x)[0, 0]) == 64.0, f"a CUDA matrix product gave a wrong result on {arch}"
     DEVICE = 0
 else:
     print("No GPU: a CPU run" + (" (smoke mode)" if SMOKE else ""))
