@@ -1,0 +1,35 @@
+run,part,epochs,train_hours,best_val_map50,predictions
+yolo26s-2cls-suland-rgb-seed42,replication,100,6.46,0.803,yolo26s-2cls-suland-rgb-seed42.csv.gz
+yolo26s-amlid-rgb-seed0,headline,100,0.27,0.976,yolo26s-amlid-rgb-seed0.csv.gz
+yolo26s-amlid-b20-seed0,headline,100,0.26,0.975,yolo26s-amlid-b20-seed0.csv.gz
+yolo26s-amlid-thermal-seed0,headline,100,0.28,0.764,yolo26s-amlid-thermal-seed0.csv.gz
+yolo26s-suland-rgb-seed0,headline,100,6.5,0.823,"yolo26s-suland-rgb-seed0-nms-free.csv.gz, yolo26s-suland-rgb-seed0.csv.gz"
+yolo26s-amlid-rgb-seed1,headline,100,0.26,0.975,yolo26s-amlid-rgb-seed1.csv.gz
+yolo26s-amlid-b20-seed1,headline,100,0.27,0.974,yolo26s-amlid-b20-seed1.csv.gz
+yolo26s-amlid-thermal-seed1,headline,100,0.27,0.764,yolo26s-amlid-thermal-seed1.csv.gz
+yolo26s-suland-rgb-seed1,headline,100,6.55,0.818,"yolo26s-suland-rgb-seed1-nms-free.csv.gz, yolo26s-suland-rgb-seed1.csv.gz"
+yolo26s-amlid-rgb-seed2,headline,100,0.26,0.976,yolo26s-amlid-rgb-seed2.csv.gz
+yolo26s-amlid-b20-seed2,headline,100,0.26,0.974,yolo26s-amlid-b20-seed2.csv.gz
+yolo26s-amlid-thermal-seed2,headline,100,0.26,0.759,yolo26s-amlid-thermal-seed2.csv.gz
+yolo26s-suland-rgb-seed2,headline,100,6.43,0.812,"yolo26s-suland-rgb-seed2-nms-free.csv.gz, yolo26s-suland-rgb-seed2.csv.gz"
+yolo26s-amlid-low-seed0,shifts,100,0.17,0.986,yolo26s-amlid-low-seed0.csv.gz
+yolo26s-amlid-high-seed0,shifts,100,0.12,0.974,yolo26s-amlid-high-seed0.csv.gz
+yolo26s-amlid-may-seed0,shifts,100,0.23,0.985,yolo26s-amlid-may-seed0.csv.gz
+yolo26s-amlid-january-seed0,shifts,100,0.06,0.971,yolo26s-amlid-january-seed0.csv.gz
+yolo26s-amlid-noon-seed0,shifts,100,0.12,0.978,yolo26s-amlid-noon-seed0.csv.gz
+yolo26s-amlid-presunset-seed0,shifts,100,0.1,0.975,yolo26s-amlid-presunset-seed0.csv.gz
+yolo26s-amlid-low-seed1,shifts,100,0.17,0.986,yolo26s-amlid-low-seed1.csv.gz
+yolo26s-amlid-high-seed1,shifts,100,0.12,0.975,yolo26s-amlid-high-seed1.csv.gz
+yolo26s-amlid-may-seed1,shifts,100,0.23,0.984,yolo26s-amlid-may-seed1.csv.gz
+yolo26s-amlid-january-seed1,shifts,100,0.06,0.97,yolo26s-amlid-january-seed1.csv.gz
+yolo26s-amlid-noon-seed1,shifts,100,0.12,0.974,yolo26s-amlid-noon-seed1.csv.gz
+yolo26s-amlid-presunset-seed1,shifts,100,0.1,0.983,yolo26s-amlid-presunset-seed1.csv.gz
+yolo26s-amlid-low-seed2,shifts,100,0.17,0.986,yolo26s-amlid-low-seed2.csv.gz
+yolo26s-amlid-high-seed2,shifts,100,0.12,0.975,yolo26s-amlid-high-seed2.csv.gz
+yolo26s-amlid-may-seed2,shifts,100,0.23,0.984,yolo26s-amlid-may-seed2.csv.gz
+yolo26s-amlid-january-seed2,shifts,100,0.07,0.969,yolo26s-amlid-january-seed2.csv.gz
+yolo26s-amlid-noon-seed2,shifts,100,0.12,0.978,yolo26s-amlid-noon-seed2.csv.gz
+yolo26s-amlid-presunset-seed2,shifts,100,0.1,0.983,yolo26s-amlid-presunset-seed2.csv.gz
+yolo26m-amlid-rgb-seed0,yolo26m,100,0.48,0.983,yolo26m-amlid-rgb-seed0.csv.gz
+yolo26m-amlid-rgb-seed1,yolo26m,100,0.47,0.983,yolo26m-amlid-rgb-seed1.csv.gz
+yolo26m-amlid-rgb-seed2,yolo26m,100,0.47,0.976,yolo26m-amlid-rgb-seed2.csv.gz

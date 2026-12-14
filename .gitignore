@@ -4,6 +4,6 @@ __pycache__/
 /data/
 outputs/smoke/
 outputs/work/
-runs/
+/runs/
 *.pt
 *.part

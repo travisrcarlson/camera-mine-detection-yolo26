@@ -1,0 +1,23 @@
+{
+  "run": "yolo26s-2cls-suland-rgb-seed42",
+  "ours": {
+    "italy_test": {
+      "map50": 0.8683893408650617,
+      "map50_95": 0.6296035985272785,
+      "precision": 0.9189492664452659,
+      "recall": 0.82102396084159
+    },
+    "usa": {
+      "map50": 0.22568222860367848,
+      "map50_95": 0.13707388276905916,
+      "precision": 0.5485702905660927,
+      "recall": 0.216231248800247
+    }
+  },
+  "published": {
+    "source": "Lekhak et al., arXiv:2607.28996 (SULAND v2), YOLO26s row",
+    "italy_test_map50": 0.888,
+    "usa_map50": 0.315,
+    "usa_recall": 0.188
+  }
+}

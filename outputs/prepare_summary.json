@@ -1,0 +1,178 @@
+{
+  "runs": [
+    "yolo26s-2cls-suland-rgb-seed42",
+    "yolo26s-amlid-rgb-seed0",
+    "yolo26s-amlid-b20-seed0",
+    "yolo26s-amlid-thermal-seed0",
+    "yolo26s-suland-rgb-seed0",
+    "yolo26s-amlid-rgb-seed1",
+    "yolo26s-amlid-b20-seed1",
+    "yolo26s-amlid-thermal-seed1",
+    "yolo26s-suland-rgb-seed1",
+    "yolo26s-amlid-rgb-seed2",
+    "yolo26s-amlid-b20-seed2",
+    "yolo26s-amlid-thermal-seed2",
+    "yolo26s-suland-rgb-seed2",
+    "yolo26s-amlid-low-seed0",
+    "yolo26s-amlid-high-seed0",
+    "yolo26s-amlid-may-seed0",
+    "yolo26s-amlid-january-seed0",
+    "yolo26s-amlid-noon-seed0",
+    "yolo26s-amlid-presunset-seed0",
+    "yolo26s-amlid-low-seed1",
+    "yolo26s-amlid-high-seed1",
+    "yolo26s-amlid-may-seed1",
+    "yolo26s-amlid-january-seed1",
+    "yolo26s-amlid-noon-seed1",
+    "yolo26s-amlid-presunset-seed1",
+    "yolo26s-amlid-low-seed2",
+    "yolo26s-amlid-high-seed2",
+    "yolo26s-amlid-may-seed2",
+    "yolo26s-amlid-january-seed2",
+    "yolo26s-amlid-noon-seed2",
+    "yolo26s-amlid-presunset-seed2",
+    "yolo26m-amlid-rgb-seed0",
+    "yolo26m-amlid-rgb-seed1",
+    "yolo26m-amlid-rgb-seed2",
+    "yolo26s-p2-amlid-rgb-seed0",
+    "yolo26s-1280-amlid-rgb-seed0",
+    "yolo26s-1280-suland-rgb-seed0"
+  ],
+  "datasets": {
+    "suland-rgb-2cls": {
+      "images": {
+        "test": 3743,
+        "train": 22756,
+        "usa": 4436,
+        "val": 2836
+      },
+      "frames": 33771,
+      "labels": 12427,
+      "items": 12427,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0014,
+      "yaml": "data.yaml"
+    },
+    "amlid-rgb-1cls": {
+      "images": {
+        "train": 781,
+        "val": 196
+      },
+      "frames": 977,
+      "labels": 9123,
+      "items": 9123,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-b20-1cls": {
+      "images": {
+        "train": 781,
+        "val": 196
+      },
+      "frames": 977,
+      "labels": 9123,
+      "items": 9123,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-thermal-1cls": {
+      "images": {
+        "train": 781,
+        "val": 196
+      },
+      "frames": 977,
+      "labels": 9123,
+      "items": 9123,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "suland-rgb-1cls": {
+      "images": {
+        "train": 22756,
+        "val": 2836
+      },
+      "frames": 25592,
+      "labels": 7515,
+      "items": 7515,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0014,
+      "yaml": "data.yaml"
+    },
+    "amlid-low-1cls": {
+      "images": {
+        "train": 488,
+        "val": 106
+      },
+      "frames": 594,
+      "labels": 4345,
+      "items": 4345,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-high-1cls": {
+      "images": {
+        "train": 290,
+        "val": 89
+      },
+      "frames": 379,
+      "labels": 4766,
+      "items": 4766,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-may-1cls": {
+      "images": {
+        "train": 659,
+        "val": 161
+      },
+      "frames": 820,
+      "labels": 7983,
+      "items": 7983,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-january-1cls": {
+      "images": {
+        "train": 122,
+        "val": 35
+      },
+      "frames": 157,
+      "labels": 1140,
+      "items": 1140,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-noon-1cls": {
+      "images": {
+        "train": 317,
+        "val": 80
+      },
+      "frames": 397,
+      "labels": 3322,
+      "items": 3322,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    },
+    "amlid-presunset-1cls": {
+      "images": {
+        "train": 245,
+        "val": 65
+      },
+      "frames": 310,
+      "labels": 3244,
+      "items": 3244,
+      "dropped_outside_frame": 0,
+      "max_error_px": 0.0004,
+      "yaml": "data.yaml"
+    }
+  },
+  "prediction_frames": 111861
+}

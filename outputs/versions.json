@@ -1,0 +1,7 @@
+{
+  "python": "3.13.18",
+  "ultralytics": "8.4.226",
+  "torch": "2.14.1+cu130",
+  "cuda_build": "13.0",
+  "gpu": "NVIDIA L4"
+}
