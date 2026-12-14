@@ -96,6 +96,14 @@ Its numbers mean nothing; it shows that the code runs end to end.
 - The download, checksum and zip-reading helpers and the notebook builder are copied from the main
   repository.
 
+Downloads are checked by size and checksum. After a passing failure (a server error, a refusal for too many
+requests, a dropped or timed-out connection) they wait and try again, up to five times over about 12 minutes,
+resuming where they stopped. SULAND's 16.7 GB image archive is copied first from a cache folder when one holds
+it: `YOLO_CACHE` or `MINESPOT_CACHE` if set, else the main repository's `camera-mine-detection/cache/` on Drive
+in Colab; Hugging Face is the fallback, and so is a cached copy that fails its SHA-256 check. Hugging Face
+failed on 2026-12-07, so notebook 02 read a checked copy from Drive's cache, made from notebook 01's download:
+the same archive, by its SHA-256.
+
 The datasets, dataset folders and weights are not in this repository.
 
 ## Who did what

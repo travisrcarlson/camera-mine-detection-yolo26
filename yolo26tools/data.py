@@ -12,11 +12,14 @@ The download and checksum steps and the AMLID folder search are copied from the 
 repositories fetch the same files the same way.
 """
 import hashlib
+import http.client
 import json
 import os
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -88,10 +91,22 @@ def file_digest(path, algorithm: str = "md5") -> str:
     return h.hexdigest()
 
 
-def download(url: str, dest: Path, md5: str | None = None, sha256: str | None = None, size: int | None = None) -> Path:
+DOWNLOAD_WAITS = (30, 60, 120, 240, 300)              # seconds before each new try after a passing failure
+
+
+def _passing(e: Exception) -> bool:
+    """A failure worth waiting out: too many requests, a server error, or a dropped or timed-out connection."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException))
+
+
+def download(url: str, dest: Path, md5: str | None = None, sha256: str | None = None, size: int | None = None,
+             waits=DOWNLOAD_WAITS) -> Path:
     """Download to ``dest`` (resuming a partial file when the size is known) and check the size and checksum.
 
-    A file already there that passes the checks is kept as it is.
+    A file already there that passes the checks is kept as it is. A passing failure (see ``_passing``) is
+    tried again after each of ``waits`` in turn, resuming where it stopped; any other failure is raised.
     """
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -100,12 +115,21 @@ def download(url: str, dest: Path, md5: str | None = None, sha256: str | None = 
         return all(file_digest(dest, a) == w for a, w in (("md5", md5), ("sha256", sha256)) if w)
     if dest.exists() and (size is None or dest.stat().st_size == size) and checked():
         return dest
-    have = dest.stat().st_size if dest.exists() and size is not None and dest.stat().st_size < size else 0
-    if dest.exists() and not have:
+    if dest.exists() and (size is None or dest.stat().st_size >= size):
         dest.unlink()                                  # a finished file that fails its check is fetched again
-    req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
-    with urllib.request.urlopen(req, timeout=120) as r, open(dest, "ab" if have and r.status == 206 else "wb") as f:
-        shutil.copyfileobj(r, f, length=8 << 20)
+    for wait in (*waits, None):
+        have = dest.stat().st_size if dest.exists() and size is not None and dest.stat().st_size < size else 0
+        req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r, \
+                    open(dest, "ab" if have and r.status == 206 else "wb") as f:
+                shutil.copyfileobj(r, f, length=8 << 20)
+            break
+        except Exception as e:
+            if wait is None or not _passing(e):
+                raise
+            print(f"{url}: {e}; trying again in {wait} s")
+            time.sleep(wait)
     if size is not None and dest.stat().st_size != size:
         raise IOError(f"{dest}: {dest.stat().st_size} bytes, expected {size}")
     if not checked():
@@ -138,10 +162,31 @@ def ensure_amlid(data: Path) -> Path:
     return find_amlid_root(folder)
 
 
-def ensure_suland_images(data: Path) -> Path:
-    """The 16.7 GB image archive on the runtime's disk (checked by SHA-256)."""
-    return download(SULAND_IMAGES_URL, Path(data) / "suland" / "SULAND_images.zip", sha256=SULAND_IMAGES_SHA256,
-                    size=SULAND_IMAGES_BYTES)
+def default_cache() -> Path | None:
+    """A folder that may hold checked copies of the large downloads: YOLO_CACHE or MINESPOT_CACHE if set,
+    else the main repository's camera-mine-detection/cache on Drive when Drive is mounted (Colab), else none."""
+    for var in ("YOLO_CACHE", "MINESPOT_CACHE"):
+        if os.environ.get(var):
+            return Path(os.environ[var])
+    main = DRIVE / MAIN_FOLDER
+    return main / "cache" if main.is_dir() else None
+
+
+def ensure_suland_images(data: Path, cache: Path | None = None) -> Path:
+    """The 16.7 GB image archive on the runtime's disk (checked by SHA-256).
+
+    When the runtime has no full copy, one in ``cache`` (``default_cache()`` if none is given) is copied
+    first; Hugging Face is the fallback, and so is a cached copy that fails the check.
+    """
+    dest = Path(data) / "suland" / "SULAND_images.zip"
+    cache = default_cache() if cache is None else Path(cache)
+    cached = cache / dest.name if cache is not None else None
+    if (cached is not None and cached.is_file() and cached.stat().st_size == SULAND_IMAGES_BYTES
+            and not (dest.exists() and dest.stat().st_size == SULAND_IMAGES_BYTES)):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        print(f"copying SULAND's archive from {cached}")
+        shutil.copyfile(cached, dest)
+    return download(SULAND_IMAGES_URL, dest, sha256=SULAND_IMAGES_SHA256, size=SULAND_IMAGES_BYTES)
 
 
 def extract_frames(frame_ids, archive, dest) -> Path:
