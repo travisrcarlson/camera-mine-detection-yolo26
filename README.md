@@ -109,8 +109,9 @@ The datasets, dataset folders and weights are not in this repository.
 ## Who did what
 
 Claude (Anthropic) wrote the helpers, the notebooks and the tests from Travis Carlson's approved design,
-and ran them on CPU (the smoke runs: one epoch on a few frames). Travis runs the notebooks in his own
-Colab; his runs are the ones committed and reported.
+and ran them on CPU (the smoke runs: one epoch on a few frames). Every graded run used Travis's own Colab
+account and GPU budget and was started at his word, most of them by Claude in his browser, and Claude
+copied their outputs back into `outputs/`. His runs are the ones committed and reported.
 
 ## Limits
 
